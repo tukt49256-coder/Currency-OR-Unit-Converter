@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency & Unit Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f5f5f5;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .mode-btn:hover {
+            color: #333;
+        }
+
+        .converter-card {
+            background: #f9f9f9;
+            border-radius: 16px;
+            padding: 30px;
+            border: 2px solid #f0f0f0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="number"],
+        select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            min-width: 100px;
+            cursor: pointer;
+        }
+
+        .swap-btn {
+            align-self: flex-end;
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .swap-btn:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .units-inputs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .units-inputs > div {
+            flex: 1;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 25px;
+            color: white;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .exchange-rate {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .result-value {
+                font-size: 28px;
+            }
+
+            .converter-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💱 Converter Hub</h1>
+            <p>Convert currencies and units instantly</p>
+        </div>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="toggleMode('currency')">
+                💱 Currency
+            </button>
+            <button class="mode-btn" onclick="toggleMode('units')">
+                📏 Units
+            </button>
+        </div>
+
+        <div class="converter-card">
+            <!-- Currency Mode -->
+            <div id="currencyMode">
+                <div class="input-group">
+                    <label>Amount</label>
+                    <input type="number" id="currencyAmount" placeholder="Enter amount" value="100" oninput="convertCurrency()">
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; align-items: flex-end;">
+                    <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                        <label>From</label>
+                        <select id="fromCurrency" onchange="convertCurrency()">
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                            <option value="INR" selected>INR - Indian Rupee</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                            <option value="CHF">CHF - Swiss Franc</option>
+                        </select>
+                    </div>
+
+                    <button class="swap-btn" onclick="swapCurrency()" title="Swap currencies">⇄</button>
+
+                    <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                        <label>To</label>
+                        <select id="toCurrency" onchange="convertCurrency()">
+                            <option value="USD" selected>USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                            <option value="INR">INR - Indian Rupee</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                            <option value="CHF">CHF - Swiss Franc</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-label">Converted Amount</div>
+                    <div class="result-value" id="currencyResult">1.20</div>
+                    <div class="exchange-rate" id="exchangeRateInfo">1 INR = 0.012 USD</div>
+                </div>
+            </div>
+
+            <!-- Units Mode -->
+            <div id="unitsMode" class="hidden">
+                <div class="input-group">
+                    <label>Amount</label>
+                    <input type="number" id="unitsAmount" placeholder="Enter amount" value="1" oninput="convertUnits()">
+                </div>
+
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="unitCategory" onchange="updateUnitOptions()">
+                        <option value="length">Length</option>
+                        <option value="weight">Weight</option>
+                        <option value="volume">Volume</option>
+                        <option value="temperature">Temperature</option>
+                    </select>
+                </div>
+
+                <div class="units-inputs">
+                    <div>
+                        <label>From</label>
+                        <select id="fromUnit" onchange="convertUnits()">
+                            <option value="m">Meters</option>
+                            <option value="km">Kilometers</option>
+                            <option value="cm">Centimeters</option>
+                            <option value="mm">Millimeters</option>
+                            <option value="mi">Miles</option>
+                            <option value="ft">Feet</option>
+                            <option value="in">Inches</option>
+                            <option value="yd">Yards</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>To</label>
+                        <select id="toUnit" onchange="convertUnits()">
+                            <option value="m">Meters</option>
+                            <option value="km">Kilometers</option>
+                            <option value="cm">Centimeters</option>
+                            <option value="mm">Millimeters</option>
+                            <option value="mi">Miles</option>
+                            <option value="ft" selected>Feet</option>
+                            <option value="in">Inches</option>
+                            <option value="yd">Yards</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-label">Converted Value</div>
+                    <div class="result-value" id="unitsResult">3.28</div>
+                    <div class="exchange-rate" id="conversionRateInfo">1 m = 3.28 ft</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const exchangeRates = {
+            'USD': 1,
+            'EUR': 0.92,
+            'GBP': 0.79,
+            'JPY': 149.50,
+            'INR': 83.12,
+            'CAD': 1.36,
+            'AUD': 1.53,
+            'CHF': 0.88
+        };
+
+        const unitConversions = {
+            'length': {
+                'm': 1,
+                'km': 0.001,
+                'cm': 100,
+                'mm': 1000,
+                'mi': 0.000621371,
+                'ft': 3.28084,
+                'in': 39.3701,
+                'yd': 1.09361
+            },
+            'weight': {
+                'kg': 1,
+                'g': 1000,
+                'mg': 1000000,
+                'lb': 2.20462,
+                'oz': 35.274,
+                't': 0.001
+            },
+            'volume': {
+                'l': 1,
+                'ml': 1000,
+                'gal': 0.264172,
+                'qt': 1.05669,
+                'pt': 2.11338,
+                'cup': 4.22675,
+                'tbsp': 67.628,
+                'tsp': 202.884
+            },
+            'temperature': {
+                'C': (v, to) => to === 'F' ? (v * 9/5) + 32 : to === 'K' ? v + 273.15 : v,
+                'F': (v, to) => to === 'C' ? (v - 32) * 5/9 : to === 'K' ? (v - 32) * 5/9 + 273.15 : v,
+                'K': (v, to) => to === 'C' ? v - 273.15 : to === 'F' ? (v - 273.15) * 9/5 + 32 : v
+            }
+        };
+
+        const unitLabels = {
+            'length': {
+                'm': 'Meters',
+                'km': 'Kilometers',
+                'cm': 'Centimeters',
+                'mm': 'Millimeters',
+                'mi': 'Miles',
+                'ft': 'Feet',
+                'in': 'Inches',
+                'yd': 'Yards'
+            },
+            'weight': {
+                'kg': 'Kilograms',
+                'g': 'Grams',
+                'mg': 'Milligrams',
+                'lb': 'Pounds',
+                'oz': 'Ounces',
+                't': 'Metric Tons'
+            },
+            'volume': {
+                'l': 'Liters',
+                'ml': 'Milliliters',
+                'gal': 'Gallons',
+                'qt': 'Quarts',
+                'pt': 'Pints',
+                'cup': 'Cups',
+                'tbsp': 'Tablespoons',
+                'tsp': 'Teaspoons'
+            },
+            'temperature': {
+                'C': 'Celsius',
+                'F': 'Fahrenheit',
+                'K': 'Kelvin'
+            }
+        };
+
+        function toggleMode(mode) {
+            document.getElementById('currencyMode').classList.toggle('hidden', mode !== 'currency');
+            document.getElementById('unitsMode').classList.toggle('hidden', mode !== 'units');
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'currency') {
+                convertCurrency();
+            } else {
+                convertUnits();
+            }
+        }
+
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('currencyAmount').value) || 0;
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+
+            const amountInUSD = amount / exchangeRates[from];
+            const result = amountInUSD * exchangeRates[to];
+
+            document.getElementById('currencyResult').textContent = result.toFixed(2);
+            const rate = exchangeRates[to] / exchangeRates[from];
+            document.getElementById('exchangeRateInfo').textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+        }
+
+        function swapCurrency() {
+            const from = document.getElementById('fromCurrency');
+            const to = document.getElementById('toCurrency');
+            [from.value, to.value] = [to.value, from.value];
+            convertCurrency();
+        }
+
+        function updateUnitOptions() {
+            const category = document.getElementById('unitCategory').value;
+            const units = Object.keys(unitConversions[category]);
+
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+
+            fromSelect.innerHTML = units.map(u => `<option value="${u}">${unitLabels[category][u]}</option>`).join('');
+            toSelect.innerHTML = units.map(u => `<option value="${u}">${unitLabels[category][u]}</option>`).join('');
+
+            if (category === 'temperature') {
+                toSelect.value = 'F';
+            } else if (category === 'weight') {
+                toSelect.value = 'lb';
+            } else if (category === 'volume') {
+                toSelect.value = 'gal';
+            }
+
+            convertUnits();
+        }
+
+        function swapUnits() {
+            const from = document.getElementById('fromUnit');
+            const to = document.getElementById('toUnit');
+            [from.value, to.value] = [to.value, from.value];
+            convertUnits();
+        }
+
+        function convertUnits() {
+            const category = document.getElementById('unitCategory').value;
+            const amount = parseFloat(document.getElementById('unitsAmount').value) || 0;
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+
+            let result;
+            if (category === 'temperature') {
+                result = unitConversions[category][from](amount, to);
+            } else {
+                const toBase = amount / unitConversions[category][from];
+                result = toBase * unitConversions[category][to];
+            }
+
+            document.getElementById('unitsResult').textContent = result.toFixed(4);
+            
+            const rate = unitConversions[category][to] / unitConversions[category][from];
+            document.getElementById('conversionRateInfo').textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            convertCurrency();
+        });
+    </script>
+</body>
+</html>
